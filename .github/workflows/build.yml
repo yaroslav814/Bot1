@@ -1,0 +1,26 @@
+name: build-dll
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download HLSDK and Metamod-P
+        run: |
+          git clone --depth 1 https://github.com/ValveSoftware/halflife hlsdk
+          git clone --depth 1 https://github.com/Bots-United/metamod-p metamod-p
+
+      - name: Build 32-bit DLL
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set "VS=%%i"
+          call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" x86 -vcvars_ver=14.29
+          where cl >nul 2>nul || call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" x86
+          cl /nologo /LD /O2 /MT /EHsc /utf-8 /D_CRT_SECURE_NO_WARNINGS /Imetamod-p\metamod /Ihlsdk\common /Ihlsdk\engine /Ihlsdk\dlls /Ihlsdk\pm_shared /Ihlsdk\public bot_trainer.cpp /link /MACHINE:X86 /SUBSYSTEM:WINDOWS,6.01 /DEF:bot_trainer.def /OUT:bot_trainer_mm.dll
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bot_trainer_dll
+          path: bot_trainer_mm.dll
