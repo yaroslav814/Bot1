@@ -1,0 +1,6 @@
+LIBRARY bot_trainer_mm
+EXPORTS
+    GiveFnptrsToDll @1
+    Meta_Query
+    Meta_Attach
+    Meta_Detach
